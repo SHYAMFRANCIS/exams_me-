@@ -80,6 +80,16 @@ Source-supported sequence (5 steps):
 4. **Bias Correction** — Adjust the estimates to prevent bias in early training steps.
 5. **Parameter Update** — Update each parameter using its adaptive learning rate.
 
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Compute gradient g_t] --> B[Update first moment - mean of gradients - Momentum part]
+    B --> C[Update second moment - average of squared gradients - RMSProp part]
+    C --> D[Apply bias correction - fix early-step bias]
+    D --> E[Update each parameter with its adaptive learning rate]
+```
+
 > **Source limitation:** The exact Adam update equations in the main Unit IV document are figures/placeholders that did not extract as text. Only the step names, the variable meanings below, and the default values are source-supported. No equation beyond what is stated here is included.
 
 ### Parameters
@@ -168,6 +178,15 @@ Source-supported steps:
 2. **Moving Average of Squared Gradients** — Maintain an exponentially decaying average of past squared gradients.
 3. **Adaptive Learning Rate** — Adjust the learning rate for each parameter individually, preventing drastic changes.
 4. **Parameter Update** — Update model weights using the adjusted learning rate.
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Compute gradient g_t] --> B[Update moving average of squared gradients with decay gamma]
+    B --> C[Divide learning rate by root of average plus epsilon]
+    C --> D[Update parameter theta]
+```
 
 ### Mathematical Formulation
 
@@ -300,6 +319,17 @@ PyTorch example from the sources:
 optimizer = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9)
 ```
 
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Compute current gradient] --> B[Combine with previous update direction]
+    B --> C[Update weights - gain speed in correct direction]
+    C --> D{Damped oscillation?}
+    D -->|Yes| E[Converge faster to minimum]
+    D -->|No - momentum too high| F[Risk overshoot of minimum]
+```
+
 ### Advantages
 
 - Speeds up learning.
@@ -348,6 +378,14 @@ Additional source-supported points:
 - **Learning-rate behavior:** SGD/Momentum use one fixed rate (Momentum example lr=0.01); RMSProp adapts per parameter (default 0.001, rho 0.9); Adam adapts per parameter with defaults α=0.001, β1=0.9, β2=0.999, ε=1e-8.
 - **Convergence:** Momentum crosses flat regions faster than plain GD; RMSProp prevents AdaGrad-style stall and converges faster via balanced rates; Adam is described as usually very fast, stable, and a good default.
 - **Final summary line from the sources:** Momentum remembers previous gradients and accelerates in the correct direction. RMSProp adjusts the learning rate from recent squared gradients. Adam combines both for fast, stable optimization. **Adam = Momentum + RMSProp.**
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Momentum - remember previous direction] --> C[Adam - direction plus adaptive speed]
+    B[RMSProp - adapt step size per parameter] --> C
+```
 
 ### 15-Mark Question
 
@@ -433,6 +471,19 @@ optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=1e-5)
 - Advantages listed: reduces overfitting; prevents very large weights; controls complexity; improves generalization; stabilizes the model.
 
 > **Source limitation:** The exact weight-decay formula and update-equation blocks in the PBM document are image placeholders. Only the L2-equivalence statement and the gradual-reduction description are source-supported.
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Training risks overfitting] --> B[Choose regularization]
+    B --> C[Dropout - randomly disable neuron fraction]
+    B --> D[BatchNorm - normalize mini-batch to zero mean unit variance]
+    B --> E[Weight Decay - penalize large weights in optimizer]
+    C --> F[Robust representations that generalize]
+    D --> F
+    E --> F
+```
 
 ### Comparison of Regularization Techniques
 
@@ -549,6 +600,22 @@ tuner.search(x_train, y_train, epochs=10, validation_data=(x_val, y_val))
 
 > **Source limitation:** Beyond these two lines, the sources give no Bayesian Optimization algorithm, formula, or worked example. State only what is above in the exam.
 
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Define hyperparameter candidates] --> B{Search method}
+    B -->|Manual| C[Try values by hand]
+    B -->|Grid| D[Test ALL combinations]
+    B -->|Random| E[Test random combinations]
+    B -->|Bayesian| F[Prior results guide next choice]
+    C --> G[Evaluate validation performance]
+    D --> G
+    E --> G
+    F --> G
+    G --> H[Select best configuration]
+```
+
 ### Comparison
 
 | Method | How it works | Source example | Note |
@@ -650,6 +717,17 @@ $$\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2$$
 - Applied at the start of each transformer block, again after the attention Add, and once more as a final layer before the output head.
 - Works together with residual connections to stabilize deep stacks.
 
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Tokenize and embed input] --> B[Add positional encoding]
+    B --> C[Encoder x6 - self-attention plus feed-forward]
+    C --> D[Context vector]
+    D --> E[Decoder x6 - self-attention plus encoder-decoder attention plus feed-forward]
+    E --> F[Linear plus Softmax - output probabilities]
+```
+
 ### Working (End-to-End)
 
 GPT-detail pipeline as given in the sources (decoder-side Transformer):
@@ -727,6 +805,16 @@ Covered in the dedicated comparison table in Section 5. Exam line: Transformers 
 - **Limited parallelism** from sequential computation.
 - Prone to vanishing gradients, harder to train on long sequences.
 
+### Workflow Diagram
+
+```mermaid
+flowchart LR
+    A[Input x_t plus previous hidden state] --> B[Hidden layer with recurrent connections]
+    B --> C[Update hidden state h_t]
+    C --> D[Output prediction]
+    C --> E[Carry h_t to next time step]
+```
+
 > **Source limitation:** No RNN update equations are given in the provided sources. Describe only the hidden-state mechanism above.
 
 ---
@@ -762,6 +850,17 @@ Covered in the dedicated comparison table in Section 5. Exam line: Transformers 
 - **Computationally expensive**; complex gating makes training slower with **more memory**.
 - Still struggles with **very** long-range dependencies and **sequential processing limits parallelization**.
 
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Cell state plus input] --> B[Forget gate - what to discard]
+    B --> C[Input gate - what new info to add]
+    C --> D[Update cell state]
+    D --> E[Output gate - what to output]
+    E --> F[Next layer and next time step]
+```
+
 > **Source limitation:** No LSTM gate equations are given in the provided sources. Name and role of each gate only.
 
 ---
@@ -782,6 +881,17 @@ Covered in the dedicated comparison table in Section 5. Exam line: Transformers 
 ### Working
 
 - Same application areas as LSTM (forecasting, sequence tasks); preferred when efficiency is crucial and on smaller datasets with comparable performance.
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Previous state plus input] --> B[Reset gate - what past info to forget]
+    A --> C[Update gate - how much past info to keep]
+    B --> D[Form candidate state]
+    C --> D
+    D --> E[New state to next step]
+```
 
 ### Advantages
 
@@ -815,6 +925,14 @@ Source-supported table (combined from the detailed UNIT V table and the high-lev
 | Use cases | Simple sequence modeling like stock prices | Time-series forecasting, text generation, long-dependency tasks | Same as LSTM; preferred when efficiency crucial | Translation, summarization, vision, speech |
 
 Why Transformers rose (source text): despite LSTM/GRU gains, all three process **step by step**, so training is slow, expensive, and parallelizes poorly on long/complex dependencies. Transformers use **self-attention on the whole sequence simultaneously**, capturing long-range dependencies efficiently at scale (GPT, BERT, T5).
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[RNN-LSTM-GRU process step by step] --> B[Slow training - poor parallelism]
+    C[Transformer self-attention on whole sequence] --> D[Parallel training - long-range dependencies]
+```
 
 ### 15-Mark Question
 
@@ -873,6 +991,17 @@ Four main components:
 ### GRU-Based Forecasting
 
 - GRU gives comparable performance with fewer parameters and faster training; preferred when efficiency matters or datasets are smaller.
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Collect ordered history] --> B[Visualize trend seasonality cycles]
+    B --> C[Preprocess - missing values outliers scaling stationarity]
+    C --> D[Window into sequences - temporal train-test split]
+    D --> E[Train RNN-LSTM-GRU]
+    E --> F[Evaluate MAE MAPE MSE RMSE]
+```
 
 ### Forecasting Workflow
 
@@ -984,6 +1113,16 @@ Stock price prediction, weather forecasting, demand/sales forecasting, anomaly d
 
 $$Q(s,a) \leftarrow Q(s,a) + \alpha\,[\,r + \gamma \max_{a'} Q(s',a') - Q(s,a)\,]$$
 
+### Workflow Diagram
+
+```mermaid
+flowchart LR
+    A[Agent observes state s] --> B[Policy selects action a - epsilon-greedy]
+    B --> C[Environment returns reward r and new state]
+    C --> D[Update value estimates]
+    D --> A
+```
+
 ### Working (Maze Example from the Sources)
 
 Robot navigating a maze to reach a **diamond** while avoiding **fire hazards**:
@@ -1081,6 +1220,19 @@ $$L(\theta) = E\left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^-) - Q(s, a; \t
 
 Difference between predicted Q-values and target Q-values, minimized by gradient descent.
 
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[Init replay buffer - main net - target net] --> B[Act epsilon-greedy - random or max-Q]
+    B --> C[Store transition in buffer]
+    C --> D[Sample random mini-batch]
+    D --> E[Compute targets with target network]
+    E --> F[Gradient step on Bellman loss]
+    F --> G[Periodically copy weights - decay epsilon]
+    G --> B
+```
+
 ### Training Process
 
 1. **Initialization:** replay buffer, main network (θ), target network (θ−); set learning rate (α), discount factor (γ), exploration rate (ε).
@@ -1133,6 +1285,17 @@ Use this structure when the question asks for RL and DQN together (e.g., "Explai
 4. **Stabilizers (3 marks):** experience replay — buffer of (s,a,r,s′), random mini-batches break correlation; target network θ− — periodic copy gives stable targets.
 5. **Training loop + loss (2–3 marks):** initialize buffer/networks/hyperparameters (α, γ, ε); collect experiences; mini-batch gradient step on the squared Bellman error; periodic target sync; ε decay.
 6. **Proof point + scope (1–2 marks):** Atari from raw pixels (2013/2015); robotics, driving, finance, healthcare; extensions named (Double, Dueling, Prioritized).
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[RL loop - agent environment state action reward] --> B[Tabular Q-learning ceiling]
+    B --> C[DQN - network approximates Q-values]
+    C --> D[Stabilize - replay buffer plus target network]
+    D --> E[Train on Bellman loss - epsilon decay]
+    E --> F[Optimal policy - Atari robotics driving finance healthcare]
+```
 
 > **15-mark model question:** *Explain Reinforcement Learning fundamentals and describe how the Deep Q-Network implements Q-learning for complex environments. Cover the RL components, Q-learning update, DQN architecture with experience replay and target network, loss function, training process, and applications.*
 
