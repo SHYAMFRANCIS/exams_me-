@@ -24,3 +24,11 @@ Docs-only repo. No code, build, test, lint, typecheck, CI, or package manifest. 
 
 - Do not run or add formatters/linters over the .md files (would create huge diffs).
 - Do not convert PDFs or extract sources unless asked — the .md files are the deliverable.
+
+                                  ▄
+  █▀▀█ █▀▀█ █▀▀█ █▀▀▄ █▀▀▀ █▀▀█ █▀▀█ █▀▀█
+  █  █ █  █ █▀▀▀ █  █ █    █  █ █  █ █▀▀▀
+  ▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+
+  Session   AGENTS.md creation and update
+  Continue  opencode -s ses_f3ae0edadffedDm4d2pt43Sg45
